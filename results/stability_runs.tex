@@ -1,0 +1,16 @@
+\begin{tabular}{llrrrrrrl}
+\toprule
+Case & Method & $h$ & $h/h^*$ & $|R(h\lambda_f)|$ & measured & rate & max error & result \\
+\midrule
+baseline & Forward Euler & 0.35294 & 0.80 & 0.911366 & 0.911366 & -0.263 & 5.58e-01 & decays \\
+baseline & Forward Euler & 0.41912 & 0.95 & 0.974529 & 0.974529 & -0.062 & 8.39e-01 & decays \\
+baseline & Forward Euler & 0.46324 & 1.05 & 1.027418 & 1.027418 & 0.058 & 5.46e+00 & grows (unstable) \\
+baseline & Forward Euler & 0.55147 & 1.25 & 1.153639 & 1.153639 & 0.259 & 2.10e+03 & grows (unstable) \\
+baseline & RK4 & 1.06652 & 0.95 & 0.859672 & 0.859672 & -0.142 & 6.98e-01 & decays \\
+baseline & RK4 & 1.17879 & 1.05 & 1.176085 & 1.176085 & 0.138 & 6.59e+01 & grows (unstable) \\
+challenge & Forward Euler & 0.01985 & 0.90 & 0.951160 & 0.951160 & -2.522 & 6.91e-01 & decays \\
+challenge & Forward Euler & 0.02426 & 1.10 & 1.056632 & 1.056632 & 2.270 & 3.92e+29 & grows (unstable) \\
+challenge & RK4 & 0.05052 & 0.90 & 0.750036 & 0.750036 & -5.694 & 5.01e-01 & decays \\
+challenge & RK4 & 0.06175 & 1.10 & 1.393222 & 1.393222 & 5.371 & 9.86e+69 & grows (unstable) \\
+\bottomrule
+\end{tabular}

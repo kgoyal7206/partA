@@ -1,0 +1,2 @@
+baseline: max|closed - expm| = 1.75e-14, max|closed - DOP853(rtol 1e-13)| = 6.19e-13
+challenge: max|closed - expm| = 1.31e-14, max|closed - DOP853(rtol 1e-13)| = 5.00e-11

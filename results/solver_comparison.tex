@@ -1,0 +1,12 @@
+\begin{tabular}{llrrrrrr}
+\toprule
+Case & Solver & Steps & RHS evals & Jac evals & LU & Max error & Time (ms) \\
+\midrule
+baseline & RK45 & 109 & 704 & 0 & 0 & 1.4e-07 & 3.64 \\
+baseline & Radau & 247 & 1809 & 0 & 96 & 9.3e-10 & 40.73 \\
+baseline & BDF & 267 & 548 & 0 & 49 & 1.7e-06 & 23.44 \\
+challenge & RK45 & 494 & 3530 & 0 & 0 & 1.4e-07 & 20.10 \\
+challenge & Radau & 284 & 2062 & 0 & 108 & 9.3e-10 & 47.98 \\
+challenge & BDF & 317 & 651 & 0 & 57 & 2.8e-06 & 25.97 \\
+\bottomrule
+\end{tabular}

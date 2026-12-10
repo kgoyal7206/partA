@@ -1,0 +1,2 @@
+baseline: det(A) = 0.252416, ||AA^T - A^TA|| = 2.51e-18, stiffness ratio max|Re|/min|Re| = 15.0, equilibrium for unit elevator step z* = [4.3103 1.7241 0.3676 0.2206]
+challenge: det(A) = 100.966, ||AA^T - A^TA|| = 2.51e-18, stiffness ratio max|Re|/min|Re| = 300.0, equilibrium for unit elevator step z* = [4.3103 1.7241 0.0184 0.011 ]
