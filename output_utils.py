@@ -10,8 +10,7 @@ RES_DIR = HERE / "results"
 FIG_DIR.mkdir(exist_ok=True)
 RES_DIR.mkdir(exist_ok=True)
 
-plt.rcParams.update({"font.size": 8, "axes.grid": True, "grid.alpha": 0.3,
-                     "legend.fontsize": 7})
+plt.rcParams.update({"font.size": 8, "axes.grid": True, "grid.alpha": 0.3,"legend.fontsize": 7})
 
 
 def save_figure(fig, name):
@@ -23,5 +22,5 @@ def save_figure(fig, name):
 
 
 def save_text(name, text):
-    (RES_DIR / name).write_text(text)
+    (RES_DIR / name).write_text(text, encoding="utf-8")
     print(f"  saved results/{name}")

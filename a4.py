@@ -1,7 +1,3 @@
-"""
-A4 - adaptive explicit (RK45) vs implicit (Radau, BDF) solvers on baseline and challenge.
-Run:  python3 a4_solver_choice.py
-"""
 import time
 import numpy as np
 from scipy.integrate import solve_ivp
@@ -10,13 +6,14 @@ from output_utils import plt, save_figure, save_text
 from model import CASES, Z0, T_FINAL, make_rhs, exact_solution
 from integrators import max_stable_step
 
-RTOL, ATOL = 1e-6, 1e-9
+RTOL = 1e-6
+ATOL = 1e-9
 SOLVERS = ["RK45", "Radau", "BDF"]
 N_REPEATS = 20
 
 
 def R_dp5(z):
-    """Stability function of the Dormand-Prince 5th-order solution used by RK45."""
+    #Stability function of the Dormand-Prince 5th-order solution used by RK45
     return 1 + z + z**2 / 2 + z**3 / 6 + z**4 / 24 + z**5 / 120 + z**6 / 600
 
 
@@ -41,21 +38,17 @@ def median_runtime(method, A):
 
 
 def comparison_table():
+    header = ["Case", "Solver", "Steps", "RHS evals", "LU decomps", "Max error", "Time (ms)"]
     rows = []
     for case, A in CASES.items():
         for method in SOLVERS:
             sol = solve(method, A)
-            steps = len(sol.t) - 1       # sol.t holds every accepted step
+            steps = len(sol.t) - 1 # sol.t holds every accepted step
             runtime = median_runtime(method, A)
             err = max_error(sol, A)
-            rows.append(f"{case} & {method} & {steps} & {sol.nfev} & {sol.njev} & {sol.nlu} & "
-                        f"{err:.1e} & {runtime * 1e3:.2f} \\\\")
-            print(f"  {case:9s} {method:5s}: steps {steps:5d}, nfev {sol.nfev:6d}, njev {sol.njev:3d}, "
-                  f"nlu {sol.nlu:4d}, max error {err:.1e}, median time {runtime * 1e3:.2f} ms")
-    table = ("\\begin{tabular}{llrrrrrr}\n\\toprule\n"
-             "Case & Solver & Steps & RHS evals & Jac evals & LU & Max error & Time (ms) \\\\\n"
-             "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
-    save_text("solver_comparison.tex", table)
+            rows.append([case, method, str(steps), str(sol.nfev), str(sol.nlu), f"{err:.1e}", f"{runtime * 1e3:.1f}"])
+            print("  " + "  ".join(rows[-1]))
+    save_text("table4_solvers.tsv", "\n".join("\t".join(r) for r in [header] + rows) + "\n")
 
 
 def work_precision(ax):

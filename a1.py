@@ -5,6 +5,7 @@ Run:  python3 a1_model_and_reference.py
 import numpy as np
 from scipy.linalg import expm
 from scipy.integrate import solve_ivp
+from scipy.optimize import brentq
 
 from output_utils import plt, save_figure, save_text
 from model import A_BASELINE, A_CHALLENGE, B, Z0, T_FINAL, make_rhs, exact_solution
@@ -21,29 +22,50 @@ def mode_properties(A):
     return sorted(modes, key=lambda m: m["wn"])
 
 
+def rk4_stability_limit(lam):
+    """Largest h with |R(h*lam)| <= 1 for RK4, searching along the direction of lam."""
+    R = lambda z: 1 + z + z**2 / 2 + z**3 / 6 + z**4 / 24   # RK4 amplification factor
+    g = lambda h: abs(R(h * lam)) - 1                        # < 0 stable, > 0 unstable
+    hs = np.linspace(1e-6, 4 / abs(lam), 4000)               # |h*lam| up to 4 covers RK4's region
+    vals = np.array([g(h) for h in hs])
+    i = np.argmax(vals > 0)                                  # first unstable sample
+    return brentq(g, hs[i - 1], hs[i])                       # refine the crossing
+
+
 def eigenvalue_table():
+    header = ["Mode", "λ", "|λ|", "ζ", "τ = 1/|σ|", "Period 2π/ω", "h_FE", "h_RK4"]
     rows = []
     for case, A in [("baseline", A_BASELINE), ("challenge", A_CHALLENGE)]:
-        for mode_name, m in zip(["slow", "fast"], mode_properties(A)):
-            if case == "challenge" and mode_name == "slow":
-                continue                      # unchanged from baseline
+        for mode_name, m in zip(["Slow", "Fast"], mode_properties(A)):
+            if case == "challenge" and mode_name == "Slow":
+                continue                                     # unchanged from baseline
             lam = m["lam"]
-            rows.append(f"{mode_name} ({case}) & ${lam.real:.2f} \\pm {lam.imag:.2f}i$ & "
-                        f"{m['wn']:.4f} & {m['zeta']:.4f} & {m['period']:.4f} & {m['tau']:.4f} \\\\")
-            print(f"  {mode_name:4s} {case:9s} lambda = {lam:.4f}, wn = {m['wn']:.4f}, "
-                  f"zeta = {m['zeta']:.4f}, period = {m['period']:.4f}, tau = {m['tau']:.4f}")
-    table = ("\\begin{tabular}{lccccc}\n\\toprule\n"
-             "Mode & $\\lambda$ & $|\\lambda|$ & $\\zeta$ & Period $2\\pi/\\omega$ & $\\tau = 1/\\sigma$ \\\\\n"
-             "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
-    save_text("eigenvalue_table.tex", table)
+            h_fe = 2 * abs(lam.real) / abs(lam) ** 2         # from |1 + h*lam| <= 1
+            h_rk4 = rk4_stability_limit(lam)
+            label = f"{mode_name} ({case}{', A4 only' if case == 'challenge' else ''})"
+            rows.append([label,
+                         f"{lam.real:.2f} ± {lam.imag:.2f}i",
+                         f"{m['wn']:.3g}", f"{m['zeta']:.3g}", f"{m['tau']:.3g}",
+                         f"{m['period']:.3g}", f"{h_fe:.3g}", f"{h_rk4:.3g}"])
 
+    # aligned console table
+    table = [header] + rows
+    widths = [max(len(r[i]) for r in table) for i in range(len(header))]
+    fmt = lambda r: "  ".join(c.ljust(w) for c, w in zip(r, widths))
+    print(fmt(header))
+    print("  ".join("-" * w for w in widths))
+    for r in rows:
+        print(fmt(r))
+
+    # tab-separated file -> paste into Word and use "Convert Text to Table"
+    save_text("table1_eigen.tsv", "\n".join("\t".join(r) for r in table) + "\n")
 
 def structural_checks():
     lines = []
     for case, A in [("baseline", A_BASELINE), ("challenge", A_CHALLENGE)]:
         commutator = np.linalg.norm(A @ A.T - A.T @ A)      # zero means A is normal
         real_parts = np.abs(np.linalg.eigvals(A).real)
-        z_trim = -np.linalg.solve(A, B)                       # equilibrium for delta_e = 1
+        z_trim = -np.linalg.solve(A, B)  # equilibrium for delta_e = 1
         lines.append(f"{case}: det(A) = {np.linalg.det(A):.6g}, "
                      f"||AA^T - A^TA|| = {commutator:.2e}, "
                      f"stiffness ratio max|Re|/min|Re| = {real_parts.max() / real_parts.min():.1f}, "
