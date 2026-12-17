@@ -1,7 +1,3 @@
-"""
-A2 - measured convergence of my Forward Euler and RK4 against the exact solution.
-Run:  python3 a2_convergence.py
-"""
 import numpy as np
 
 from output_utils import plt, save_figure, save_text
@@ -9,8 +5,8 @@ from model import A_BASELINE, Z0, T_FINAL, make_rhs, exact_solution
 from integrators import METHODS, STABILITY_FUNCTIONS, steps_for
 
 A = A_BASELINE
-STEP_SIZES = [0.4 / 2**k for k in range(7)]        # 0.4, 0.2, ..., 0.00625 (all divide T = 30)
-N_FIT = 4                                           # fit the order through the 4 finest stable steps
+STEP_SIZES = [0.4 / 2**k for k in range(7)]
+N_FIT = 4                     
 LAM_FAST = max(np.linalg.eigvals(A), key=abs)
 
 
@@ -20,7 +16,6 @@ def is_stable(method_name, h):
 
 
 def errors_for(method, h):
-    """Returns (total, slow-mode, fast-mode) max-in-time infinity-norm errors."""
     t, z = method(make_rhs(A), Z0, h, steps_for(T_FINAL, h))
     diff = np.abs(z - exact_solution(t, A))
     return diff.max(), diff[:, :2].max(), diff[:, 2:].max()
@@ -33,8 +28,6 @@ def run_study():
         errors = np.array([e[0] for e in all_errors])
         stable = np.array([is_stable(name, h) for h in STEP_SIZES])
 
-        # Observed order between neighbouring steps: p = log(E_h / E_{h/2}) / log 2.
-        # Stored against the finer step. Unstable runs are never used.
         orders = [np.nan]
         for k in range(1, len(errors)):
             if stable[k - 1] and stable[k]:
@@ -49,7 +42,7 @@ def run_study():
 
         print(f"  {name}: fitted slope (finest {N_FIT}) = {slope:.3f}")
         for h_k, (e, e_slow, e_fast) in zip(STEP_SIZES, all_errors):
-            print(f"    h = {h_k:<9g} E = {e:.3e}  (slow mode {e_slow:.2e}, fast mode {e_fast:.2e})")
+            print(f"h = {h_k:<9g} E = {e:.3e}  (slow mode {e_slow:.2e}, fast mode {e_fast:.2e})")
     return results
 
 
@@ -58,19 +51,17 @@ def write_table(results):
 
     def cells(r, k):
         e = f"{r['errors'][k]:.3e}" + ("" if r["stable"][k] else " (unstable)")
-        p = "--" if np.isnan(r["orders"][k]) else f"{r['orders'][k]:.3f}"
-        return f"{e} & {p}"
+        p = "–" if np.isnan(r["orders"][k]) else f"{r['orders'][k]:.3f}"
+        return [e, p]
 
-    rows = [f"{h:g} & {h * abs(LAM_FAST):.3f} & {cells(fe, k)} & {cells(rk, k)} \\\\"
+    header = ["h", "h|λ_f|", "E_h (FE)", "p (FE)", "E_h (RK4)", "p (RK4)"]
+    rows = [[f"{h:g}", f"{h * abs(LAM_FAST):.3f}", *cells(fe, k), *cells(rk, k)]
             for k, h in enumerate(STEP_SIZES)]
-    rows.append("\\midrule")
-    rows.append(f"\\multicolumn{{3}}{{l}}{{Least-squares slope, finest {N_FIT}}} & "
-                f"{fe['slope']:.3f} & & {rk['slope']:.3f} \\\\")
-    table = ("\\begin{tabular}{rrrrrr}\n\\toprule\n"
-             "$h$ & $h|\\lambda_f|$ & $E_h$ (FE) & $p$ (FE) & $E_h$ (RK4) & $p$ (RK4) \\\\\n"
-             "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
-    save_text("convergence_table.tex", table)
+    rows.append([f"Least-squares slope (finest {N_FIT})", "", "",
+                 f"{fe['slope']:.3f}", "", f"{rk['slope']:.3f}"])
 
+    table = [header] + rows
+    save_text("table2_convergence.tsv", "\n".join("\t".join(r) for r in table) + "\n")
 
 def plot(results):
     h = np.array(STEP_SIZES)

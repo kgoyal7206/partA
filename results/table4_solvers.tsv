@@ -1,0 +1,7 @@
+    Case	Solver	Steps	RHS evals	LU decomps	Max error	Time (ms)
+    baseline	RK45	109	704	0	1.4e-07	3.9
+    baseline	Radau	247	1809	96	9.3e-10	42.8
+    baseline	BDF	267	548	49	1.7e-06	23.9
+    challenge	RK45	494	3530	0	1.4e-07	20.0
+    challenge	Radau	284	2062	108	9.3e-10	48.8
+    challenge	BDF	317	651	57	2.8e-06	26.9

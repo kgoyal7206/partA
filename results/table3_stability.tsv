@@ -1,0 +1,7 @@
+Method	h	h/h*	|R(hλ_f)| predicted	measured	exact e^(σh)	max error	result
+Forward Euler	0.353	0.80	0.9114	0.9114	0.655	5.58e-01	stable (decays)
+Forward Euler	0.419	0.95	0.9745	0.9745	0.605	8.39e-01	stable (decays)
+Forward Euler	0.463	1.05	1.0274	1.0274	0.574	5.46e+00	unstable (grows)
+Forward Euler	0.551	1.25	1.1536	1.1536	0.516	2.10e+03	unstable (grows)
+RK4	1.067	0.95	0.8597	0.8597	0.278	6.98e-01	stable (decays)
+RK4	1.179	1.05	1.1761	1.1761	0.243	6.59e+01	unstable (grows)

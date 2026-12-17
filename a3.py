@@ -11,7 +11,6 @@ from integrators import (forward_euler, rk4, R_euler, R_rk4,
 
 INTEGRATORS = {"Forward Euler": forward_euler, "RK4": rk4}
 
-# (case, method, h as a fraction of the predicted limit)
 RUNS = [
     ("baseline",  "Forward Euler", 0.80),
     ("baseline",  "Forward Euler", 0.95),
@@ -19,10 +18,7 @@ RUNS = [
     ("baseline",  "Forward Euler", 1.25),
     ("baseline",  "RK4",           0.95),
     ("baseline",  "RK4",           1.05),
-    ("challenge", "Forward Euler", 0.90),
-    ("challenge", "Forward Euler", 1.10),
-    ("challenge", "RK4",           0.90),
-    ("challenge", "RK4",           1.10),
+
 ]
 
 
@@ -66,20 +62,18 @@ def run_case(case, method_name, fraction):
 
 
 def runs_table(results):
+    header = ["Method", "h", "h/h*", "|R(hλ_f)| predicted", "measured",
+              "exact e^(σh)", "max error", "result"]
     rows = []
     for r in results:
-        verdict = "grows (unstable)" if r["measured"] > 1 else "decays"
-        rows.append(f"{r['case']} & {r['method']} & {r['h']:.5f} & {r['fraction']:.2f} & "
-                    f"{r['predicted']:.6f} & {r['measured']:.6f} & {r['rate']:.3f} & "
-                    f"{r['error']:.2e} & {verdict} \\\\")
-        print(f"  {r['case']:9s} {r['method']:13s} h/h* = {r['fraction']:.2f}: "
-              f"|R| predicted {r['predicted']:.8f}, measured {r['measured']:.8f}, "
-              f"rate {r['rate']:.3f}, max error {r['error']:.2e}")
-    table = ("\\begin{tabular}{llrrrrrrl}\n\\toprule\n"
-             "Case & Method & $h$ & $h/h^*$ & $|R(h\\lambda_f)|$ & measured & rate & max error & result \\\\\n"
-             "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
-    save_text("stability_runs.tex", table)
-
+        verdict = "unstable (grows)" if r["measured"] > 1 else "stable (decays)"
+        exact_step = np.exp(r["lam"].real * r["h"])        # true decay per step
+        rows.append([r["method"], f"{r['h']:.3f}", f"{r['fraction']:.2f}",
+                     f"{r['predicted']:.4f}", f"{r['measured']:.4f}",
+                     f"{exact_step:.3f}", f"{r['error']:.2e}", verdict])
+        print("  " + "  ".join(rows[-1]))
+    save_text("table3_stability.tsv",
+              "\n".join("\t".join(x) for x in [header] + rows) + "\n")
 
 def plot(results):
     fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.4))

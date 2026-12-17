@@ -1,6 +1,5 @@
-Part A - Topic 4: Simplified aircraft longitudinal modal dynamics
-
-Requirements: Python 3.9+, numpy, scipy, matplotlib  (pip install numpy scipy matplotlib)
+This is part of coursework for my Computing module.
+It looks to solve an ODE which represents an aircraft wing's movement.
 
 Reproduce everything:      python3 run_all.py      (about a minute)
 Or one section at a time:  python3 a1_model_and_reference.py   (A1)
